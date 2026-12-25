@@ -39,7 +39,7 @@ def play(memory, start):
     word = lambda a: mem[a] | mem[a + 1] << 8
     is_string = lambda value: isinstance(value, str)
     state = SimpleNamespace(
-        cur_line=0xFFFF, brk_ptr=0, stmt_count=0, cont_ptr=0, stop_line=0,
+        cur_line=0xFFFF, brk_ptr=0, stmt_count=0, cont_ptr=0, stop_line=0, next_opr=0,
         for_flag=0, prog_start=word(0x2143),
     )
 
@@ -128,7 +128,7 @@ def play(memory, start):
         return string[:n] if n else error(g["err_fc"]), p
 
     def number_text(value):
-        return re.sub(r"^(-?)0\.", r"\1.", f"{value:g}")
+        return re.sub(r"^(-?)0\.", r"\1.", f"{value + 0:g}")  # + 0 drops the sign of -0.0
 
     def st_print(p):
         while not g["at_end"](p):
@@ -187,6 +187,6 @@ def play(memory, start):
 
 if __name__ == "__main__":
     print(json.dumps([
-        play(bytes.fromhex(case["memory"]).rjust(0x10000, b"\0"), case["start"])
+        play(bytes(0x2000) + bytes.fromhex(case["memory"]), case["start"])
         for case in json.load(sys.stdin)
     ]))

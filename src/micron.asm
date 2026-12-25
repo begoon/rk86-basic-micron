@@ -3252,7 +3252,7 @@ op_concat:          push b
                     xchg
                     call copy_temp
                     call copy_temp
-                    lxi h,eval_operator           ; вернуться в eval
+                    lxi h,eval_operator           ; вернуться в eval; ошибка: next_opr не обновлён
                     xthl
                     push h
                     jmp push_tmpstr

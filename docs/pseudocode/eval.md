@@ -26,6 +26,7 @@ def evaluate(p):                        # метка eval; p - первый си
 def eval_prec(p, left_prec):            # p - на байт раньше операнда
     check_stack(1)
     value, p = eval_operand(p)
+    state.next_opr = p
     while True:                         # метки eval_continue, eval_operator
         if left_prec >= prec_arith:
             need_number(value)
@@ -34,7 +35,8 @@ def eval_prec(p, left_prec):            # p - на байт раньше опе�
         if signs != 0:
             if left_prec >= prec_rel:
                 return value, p
-            right, p = eval_prec(last, prec_rel)
+            right, _ = eval_prec(last, prec_rel)
+            p = state.next_opr
             value = op_compare(value, signs, right)
             continue
 
@@ -46,15 +48,24 @@ def eval_prec(p, left_prec):            # p - на байт раньше опе�
             right, p = eval_operand(p)  # сцепление не смотрит на приоритет
             need_string(right)
             value = concat(value, right)
-            continue
+            continue                    # ОШИБКА: next_opr остался на «+»
 
         prec, operation = operator_table[token]
         if left_prec >= prec:
             return value, p
         need_number(value)
-        right, p = eval_prec(p, prec)
+        right, _ = eval_prec(p, prec)
+        p = state.next_opr
         value = operation(value, right)
 
+```
+
+`next_opr` - место после последнего операнда. После каждой операции разбор идёт
+отсюда, и рекурсия возвращает только значение. Сцепление эту ячейку не обновляет,
+поэтому `"BC"="B"+"C"` после сравнения возвращается к тому же `+` и всегда кончается
+ошибкой типа. Со скобками, `"BC"=("B"+"C")`, и со сцеплением слева всё верно.
+
+```python
 def eval_number(p):
     value, p = evaluate(p)
     need_number(value)

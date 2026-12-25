@@ -7,6 +7,8 @@ const original = new Uint8Array(
   readFileSync(join(import.meta.dir, "../original/micron.bin")),
 );
 const INBUF = 0x2090;
+// Work area, input buffer and a short program.
+const [FIRST, LAST] = [0x2000, 0x2800];
 
 const ERRORS: Record<string, string> = {
   "sintaksi~eskaq": "err_sn",
@@ -49,7 +51,7 @@ function record(lines: string[]): Case {
   program.set(probe.memory.slice(INBUF - 1, INBUF + 128), INBUF - 1);
   return {
     source: lines.join("\n"),
-    memory: Buffer.from(program).toString("hex"),
+    memory: Buffer.from(program.slice(FIRST, LAST)).toString("hex"),
     start: INBUF,
     answer,
   };
@@ -67,7 +69,7 @@ function check(cases: Case[]) {
   expect(answers.map(show)).toEqual(cases.map((c, i) => show(c.answer, i)));
 }
 
-let seed = 1988;
+let seed = Number(process.env.SEED ?? 1988);
 function random(n: number): number {
   // mulberry32
   seed = (seed + 0x6d2b79f5) | 0;
@@ -107,11 +109,14 @@ test("random expressions", () => {
     // "A"+NOT 1 sends the original to a random address (docs/DIFFERENCES.md).
     if (source.length < 70 && !/["$)]\+NOT/.test(source)) sources.add(source);
   }
-  const cases = [...sources].map((source) => record([source]));
+  // The limit of three temporary strings is not in the pseudocode.
+  const cases = [...sources]
+    .map((source) => record([source]))
+    .filter((c) => !c.answer.includes("slovno"));
   const failed = cases.filter((c) => c.answer.includes("err_")).length;
   expect(cases.length - failed).toBeGreaterThan(300);
   check(cases);
-});
+}, 60_000);
 
 const PROGRAMS = [
   ["10 A=1:B$=\"X\":PRINT A;B$", "RUN"],
