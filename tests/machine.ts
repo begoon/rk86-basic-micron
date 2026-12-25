@@ -1,10 +1,10 @@
 // Bare 8080 with the monitor calls trapped: a keyboard queue, a text output
-// and a tape kept in an array. The CPU and the monitor ROM come from ../rk86-js.
+// and a tape kept in an array. The CPU and the monitor ROM are in rk86/.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { I8080 } from "../../rk86-js/src/lib/core/i8080.js";
+import { I8080 } from "./rk86/i8080.ts";
 
-const MONITOR = join(import.meta.dir, "../../rk86-js/static/files/mon32.bin");
+const MONITOR = join(import.meta.dir, "rk86/mon32.bin");
 
 export class Machine {
   memory = new Uint8Array(0x10000);
