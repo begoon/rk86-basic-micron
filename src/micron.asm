@@ -2430,7 +2430,7 @@ op_compare:         mov a,c                       ; C = набор знаков,
                     push d
                     call free_fac_string
                     pop d
-                    rst 6                         ; левая строка: длина и адрес
+                    rst 6                         ; правая строка: длина и адрес
                     rst 6
                     call free_string
                     call load_bcde
@@ -2442,11 +2442,11 @@ op_compare:         mov a,c                       ; C = набор знаков,
                     ora d
                     rz
                     mov a,d
-                    ora a                         ; кончилась левая
-                    cma
-                    rz
+                    ora a                         ; кончилась правая
+                    cma                           ; ошибка: C=0, а compare_result ждёт C=1
+                    rz                            ; (в Altair BASIC: SUI 1 / RC)
                     xra a
-                    cmp e                         ; кончилась правая
+                    cmp e                         ; кончилась левая
                     inr a
                     rnc
                     dcr d
@@ -2485,7 +2485,7 @@ eval_not:           mvi d,prec_not
                     mov a,d
                     cma
                     call ac_to_fac                ; AC -> FAC
-                    pop b
+                    pop b                         ; адрес возврата в eval_prec; из op_concat - ошибка
                     jmp eval_continue
 
 ;=============================================================================
