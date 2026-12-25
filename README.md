@@ -17,8 +17,12 @@ just lint     # проверка python: ruff, ширина строки 80
 just format   # форматирование python
 ```
 
-Нужны python3, [bun](https://bun.sh), [just](https://just.systems), [uv](https://docs.astral.sh/uv/) (для ruff) и соседние каталоги
-`../asm8` (ассемблер asm8080) и `../rk86-js` (процессор и Монитор для тестов).
+Для сборки нужны [bun](https://bun.sh) и [just](https://just.systems). Ассемблер
+[asm8080](https://www.npmjs.com/package/asm8080) ставится из npm сам.
+
+Для тестов нужны ещё python3 и [rk86-js](https://github.com/begoon/rk86-js) в
+соседнем каталоге `../rk86-js`: оттуда берутся процессор и Монитор. Для
+`just lint` и `just format` - [uv](https://docs.astral.sh/uv/), он запускает ruff.
 
 ## Файлы
 

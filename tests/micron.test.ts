@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { asm } from "../../asm8/asm8.ts";
+import { asm } from "asm8080";
 import { Machine } from "./machine";
 
 const ROOT = join(import.meta.dir, "..");
