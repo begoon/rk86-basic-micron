@@ -79,6 +79,38 @@ function random(n: number): number {
 }
 const pick = (items: string[]) => items[random(items.length)];
 
+const RELATIONS = [">", "=", "<", ">=", "=<", "<>", "> <"];
+
+// Expressions with the right types, so that the priorities show in the value.
+function numeric(depth: number): string {
+  if (depth === 0) return pick(["0", "1", "2", "3", "5", "7", "2.5", "Q"]);
+  const next = () => numeric(depth - 1 - random(2) * +(depth > 1));
+  switch (random(12)) {
+    case 0:
+      return `-${next()}`;
+    case 1:
+      return `NOT ${next()}`;
+    case 2:
+      return `(${next()})`;
+    case 3:
+      return `INT(${next()})`;
+    case 4:
+      return `LEN(${text(depth - 1)})`;
+    case 5:
+      return text(depth - 1) + pick(RELATIONS) + text(depth - 1);
+    case 6:
+      return next() + pick(RELATIONS) + next();
+    default:
+      return next() + pick(["+", "-", "-", "*", " AND ", " OR "]) + next();
+  }
+}
+
+function text(depth: number): string {
+  if (depth <= 0) return pick(['"A"', '"AB"', '"B"', '""', "Q$"]);
+  return pick([text(0), `${text(depth - 1)}+${text(0)}`, `(${text(depth - 1)})`]);
+}
+
+// Any types: mostly errors, and their order.
 function expression(depth: number): string {
   if (depth === 0 || random(5) === 0)
     return pick(["0", "1", "2", "3", "7", "2.5", '"A"', '"AB"', '"B"', '""', "Q", "Q$"]);
@@ -96,7 +128,7 @@ function expression(depth: number): string {
       return `LEFT$(${next()},${next()})`;
     case 5:
     case 6:
-      return next() + pick([">", "=", "<", ">=", "=<", "<>", "> <", "=="]) + next();
+      return next() + pick([...RELATIONS, "=="]) + next();
     default:
       return next() + pick(["+", "+", "-", "*", " AND ", " OR "]) + next();
   }
@@ -105,7 +137,9 @@ function expression(depth: number): string {
 test("random expressions", () => {
   const sources = new Set<string>();
   while (sources.size < 1500) {
-    const source = "PRINT " + expression(1 + random(4));
+    const source =
+      "PRINT " +
+      (sources.size % 2 ? numeric(2 + random(3)) : expression(1 + random(4)));
     // "A"+NOT 1 sends the original to a random address (docs/DIFFERENCES.md).
     if (source.length < 70 && !/["$)]\+NOT/.test(source)) sources.add(source);
   }
@@ -114,7 +148,7 @@ test("random expressions", () => {
     .map((source) => record([source]))
     .filter((c) => !c.answer.includes("slovno"));
   const failed = cases.filter((c) => c.answer.includes("err_")).length;
-  expect(cases.length - failed).toBeGreaterThan(300);
+  expect(cases.length - failed).toBeGreaterThan(700);
   check(cases);
 }, 60_000);
 
@@ -130,6 +164,8 @@ const PROGRAMS = [
   ["10 FOR I=1 TO 2:FOR J=1 TO 2:PRINT I;J:NEXT J,I", "RUN"],
   ["10 FOR I=1 TO 2:FOR J=1 TO 2:PRINT I;J:NEXT I", "20 NEXT J", "RUN"],
   ["10 FOR I=1 TO 2:FOR J=1 TO 2:FOR I=8 TO 9:PRINT I;J:NEXT:NEXT", "RUN"],
+  ["10 FOR I=1 TO 1:FOR J=1 TO 2:NEXT I:PRINT 1:NEXT I", "RUN"],
+  ["10 FOR I=1 TO 1:FOR J=1 TO 2:NEXT I:PRINT 1:NEXT J", "RUN"],
   ["10 FOR I=1 TO 2:GOSUB 30:NEXT", "20 STOP", "30 PRINT I:NEXT", "RUN"],
   ["10 FOR I=1 TO 5:NEXT:PRINT 1/0", "RUN"],
   ["10 FOR I$=1 TO 2", "RUN"],
