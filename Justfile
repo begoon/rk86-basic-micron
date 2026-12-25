@@ -1,6 +1,6 @@
 asm8 := "bun ../asm8/asm8.ts"
 
-default: verify test
+default: verify lint test
 
 # build/micron.bin, .pki, .lst, .sym
 build:
@@ -16,3 +16,12 @@ verify: build
 # behaviour, and the same with every routine moved
 test:
     bun test
+
+# python sources, line width 80 (ruff.toml)
+lint:
+    uvx ruff check
+    uvx ruff format --check
+
+format:
+    uvx ruff check --fix --exit-zero --silent
+    uvx ruff format

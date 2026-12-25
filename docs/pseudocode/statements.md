@@ -19,7 +19,7 @@ def run(p):                             # p - перед первым симво
 def run_next(p):
     check_break(p)                      # F4 или СТОП
     state.brk_ptr = p                   # отсюда продолжит CONT
-    state.stmt_count += 1               # номер оператора для сообщения об ошибке
+    state.stmt_count += 1               # номер оператора для сообщений
     if mem[p] == 0:                     # конец строки
         state.stmt_count = 0
         if word(p + 1) == 0:            # нулевая ссылка - конец программы
@@ -86,7 +86,7 @@ def save_position():
 def st_cont(p):
     if not at_end(p):
         return p
-    if state.cont_ptr == 0:             # обнуляется при ошибке и правке программы
+    if state.cont_ptr == 0:             # обнуляют ошибка и правка программы
         error(err_cn)
     state.cur_line = state.stop_line
     return state.cont_ptr
@@ -220,7 +220,7 @@ def st_for(p):
     p = st_let(p)                       # начальное значение
     old = find_for(variable)
     if old is not None:
-        del stack[old:]                 # прежний цикл с этой переменной и все в нём
+        del stack[old:]                 # прежний такой цикл и все в нём
     check_stack(8)
     body = st_data(p)                   # конец оператора FOR
     p = expect(p, tk_to)

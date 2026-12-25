@@ -1,0 +1,6 @@
+line-length = 80
+# the pseudocode blocks keep their aligned comments
+extend-exclude = ["*.md"]
+
+[lint]
+extend-select = ["E501", "I"]

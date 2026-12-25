@@ -13,9 +13,11 @@ just          # сборка, сравнение с оригиналом, тес
 just build    # build/micron.bin, .pki, .lst, .sym
 just verify   # побайтное сравнение с original/BAS_MICR.PKI
 just test     # тесты поведения
+just lint     # проверка python: ruff, ширина строки 80
+just format   # форматирование python
 ```
 
-Нужны python3, [bun](https://bun.sh), [just](https://just.systems) и соседние каталоги
+Нужны python3, [bun](https://bun.sh), [just](https://just.systems), [uv](https://docs.astral.sh/uv/) (для ruff) и соседние каталоги
 `../asm8` (ассемблер asm8080) и `../rk86-js` (процессор и Монитор для тестов).
 
 ## Файлы
